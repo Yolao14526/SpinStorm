@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fortnite Challenge Wheel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Barlow:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07060f;--panel:rgba(22,17,48,.78);--violet:#8b3dff;--blue:#19b7ff;--text:#f1eeff;--mute:#9a92c8;--line:rgba(139,61,255,.32);--grad:linear-gradient(135deg,#8b3dff,#19b7ff)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--text);font:600 16px/1.4 Barlow,system-ui,sans-serif;background:radial-gradient(900px 600px at 10% -10%,rgba(139,61,255,.35),transparent 60%),radial-gradient(900px 700px at 100% 110%,rgba(25,183,255,.25),transparent 60%),var(--bg)}
+h1,h2,h3{font-family:'Russo One',Impact,sans-serif;font-weight:400;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px clamp(14px,4vw,40px);border-bottom:1px solid var(--line);background:rgba(7,6,15,.6);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px}.brand h1{font-size:clamp(18px,3vw,26px);text-shadow:0 0 18px rgba(139,61,255,.8)}
+.bolt{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--grad);box-shadow:0 0 22px rgba(139,61,255,.7)}
+.tabs{display:flex;gap:6px;padding:5px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.tab{font:inherit;font-size:17px;color:var(--mute);background:none;border:0;border-radius:10px;padding:10px 22px;cursor:pointer;transition:.2s}
+.tab:hover{color:#fff}.tab.active{color:#fff;background:var(--grad);box-shadow:0 0 22px rgba(139,61,255,.6)}
+main{display:grid;grid-template-columns:1fr;gap:28px;padding:clamp(14px,3vw,34px);max-width:1300px;margin:auto}
+@media(min-width:1000px){main{grid-template-columns:1fr 410px;align-items:start}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:22px}
+.stage h2{font-size:clamp(22px,4vw,34px)}
+.wheel-wrap{position:relative;width:min(90vw,620px);aspect-ratio:1}
+.wheel-wrap::before{content:"";position:absolute;inset:-6%;border-radius:50%;background:radial-gradient(closest-side,rgba(139,61,255,.55),rgba(25,183,255,.2) 70%,transparent);filter:blur(24px);z-index:0}
+#wheel{position:relative;z-index:1;width:100%;height:100%}
+.pointer{position:absolute;z-index:4;top:-14px;left:50%;border-left:18px solid transparent;border-right:18px solid transparent;border-top:44px solid #fff;filter:drop-shadow(0 0 10px var(--blue));transform:translateX(-50%) rotate(var(--tilt,0deg));transform-origin:50% 0}
+.hub{position:absolute;z-index:3;top:50%;left:50%;width:clamp(62px,14%,92px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #fff;background:var(--grad);color:#fff;font:400 clamp(18px,3vw,26px) 'Russo One',sans-serif;cursor:pointer;box-shadow:0 0 28px rgba(139,61,255,.9);transition:.2s}
+.hub:hover:not(:disabled){transform:translate(-50%,-50%) scale(1.1)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{font:inherit;color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:11px 18px;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 22px rgba(139,61,255,.45);background:rgba(139,61,255,.25)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff}
+.btn.primary:hover:not(:disabled){box-shadow:0 6px 30px rgba(25,183,255,.6);background:var(--grad);filter:brightness(1.1)}
+.btn.big{font:400 20px 'Russo One',sans-serif;padding:15px 34px;letter-spacing:.04em}
+.btn.small{padding:7px 12px;font-size:14px}.btn.danger:hover:not(:disabled){background:rgba(229,57,53,.35);box-shadow:0 6px 20px rgba(229,57,53,.4)}
+.btn:disabled,.hub:disabled,.tab:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(8px);box-shadow:0 0 40px rgba(139,61,255,.15)}
+label{display:block;color:var(--mute);margin-bottom:8px}
+.row{display:flex;gap:8px}
+input[type=text],#name{flex:1;min-width:0;font:inherit;color:var(--text);background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+#name:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(25,183,255,.25);outline:0}
+input[type=color]{width:50px;height:46px;padding:3px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.4);cursor:pointer}
+.link{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;margin-top:8px;padding:0}
+.check{display:flex;align-items:center;gap:10px;margin:16px 0;cursor:pointer}.check input{accent-color:var(--violet);width:18px;height:18px}
+.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.listhead h3{font-size:18px}
+#list{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;display:grid;gap:6px}
+#list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid transparent}
+#list li:hover{border-color:var(--line)}#list li.editing{border-color:var(--blue)}
+#list .t{flex:1;overflow-wrap:anywhere}.dot{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.6);flex:none}
+#list button{background:none;border:0;color:var(--mute);font-size:17px;cursor:pointer;border-radius:8px;padding:4px 8px}#list button:hover{color:#fff;background:rgba(139,61,255,.35)}
+.empty{color:var(--mute);text-align:center;padding:18px}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(4,3,12,.78);backdrop-filter:blur(6px)}.modal[hidden]{display:none}
+.card{width:min(94vw,520px);text-align:center;padding:34px 26px;border-radius:24px;background:#120d2c;border:2px solid var(--violet);box-shadow:0 0 70px rgba(139,61,255,.7),0 0 140px rgba(25,183,255,.3);animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+.kicker{color:var(--blue);margin:0 0 12px}.card h2{font-size:clamp(28px,7vw,46px);margin:8px 0 26px;overflow-wrap:anywhere}
+.swatch{width:120px;height:120px;border-radius:50%;margin:0 auto 12px;border:5px solid #fff}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:24px;z-index:40;transform:translate(-50%,30px);opacity:0;padding:12px 20px;border-radius:12px;background:#1c1442;border:1px solid var(--blue);transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Menus stylés ===== */
+.tabs{background:none;border:0;padding:0;gap:8px;filter:drop-shadow(0 0 14px rgba(139,61,255,.55))}
+.tab{position:relative;font-family:'Russo One',Impact,sans-serif;font-size:18px;letter-spacing:.03em;padding:13px 34px;border-radius:0;color:var(--mute);background:linear-gradient(180deg,#1b1442,#110c2a);clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);transition:color .2s,background .3s,transform .2s}
+.tab::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:3px;border-radius:3px;background:var(--grad);transform:scaleX(0);transition:transform .3s}
+.tab:hover:not(:disabled){color:#fff;transform:translateY(-2px)}.tab:hover::after{transform:scaleX(1)}
+.tab.active{color:#fff;background:linear-gradient(135deg,#8b3dff,#19b7ff);box-shadow:none}.tab.active::after{background:#fff;transform:scaleX(1)}
+.panel{position:relative;overflow:hidden;background:linear-gradient(180deg,rgba(30,22,68,.85),rgba(14,10,34,.9));padding:24px 20px 20px}
+.panel::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--grad)}
+.panel form{padding:16px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.panel label[for=name]{font-family:'Russo One',sans-serif;font-weight:400;color:#fff;font-size:15px}
+input[type=color]{-webkit-appearance:none;appearance:none;padding:0;width:46px;height:46px;border-radius:50%;border:3px solid #fff;overflow:hidden;box-shadow:0 0 14px rgba(139,61,255,.6)}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-80%;width:50%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .5s}
+.btn:hover:not(:disabled)::after{left:130%}
+.check{padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);color:var(--text);margin:14px 0}
+.check input{position:absolute;opacity:0;width:0;height:0}
+.sw{flex:none;position:relative;width:46px;height:26px;border-radius:26px;background:#2a2150;border:1px solid var(--line);transition:.3s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#9a92c8;transition:.3s}
+.check input:checked+.sw{background:var(--grad);box-shadow:0 0 14px rgba(25,183,255,.6)}.check input:checked+.sw::after{transform:translateX(20px);background:#fff}
+.check input:focus-visible+.sw{outline:3px solid var(--blue);outline-offset:2px}
+.listhead{padding-bottom:10px;border-bottom:1px solid var(--line)}
+#list{padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--violet) transparent}
+#list li{position:relative;background:linear-gradient(90deg,rgba(139,61,255,.14),rgba(255,255,255,.03));border:1px solid rgba(139,61,255,.2);border-left:4px solid var(--violet);transition:transform .2s,border-color .2s,background .2s}
+#list li:hover{transform:translateX(4px);border-left-color:var(--blue);background:linear-gradient(90deg,rgba(25,183,255,.2),rgba(255,255,255,.04))}
+#list li.empty{border:1px dashed var(--line);border-left-width:1px;transform:none}
+#list button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.07);padding:0;font-size:15px;transition:.2s}
+#list button[data-act=del]:hover{background:rgba(229,57,53,.5)}#list button[data-act=edit]:hover{background:var(--violet)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="bolt">⚡</span><h1>Fortnite Challenge Wheel</h1></div>
+  <nav class="tabs" role="tablist" aria-label="Choix de la roue">
+    <button class="tab" role="tab" data-mode="defis">🎯 Défis</button>
+    <button class="tab" role="tab" data-mode="couleurs">🎨 Couleurs</button>
+  </nav>
+</header>
+<main>
+  <section class="stage">
+    <h2 id="title"></h2>
+    <div class="wheel-wrap">
+      <div class="pointer" id="pointer"></div>
+      <canvas id="wheel" width="900" height="900" aria-label="Roue"></canvas>
+      <button class="hub" id="hub" aria-label="Lancer la roue">GO</button>
+    </div>
+    <div class="actions">
+      <button class="btn primary big" id="spin">LANCER LA ROUE</button>
+      <button class="btn" id="shuffle">🔀 Mélanger</button>
+      <button class="btn" id="switch"></button>
+    </div>
+  </section>
+  <aside class="panel">
+    <form id="form" autocomplete="off">
+      <label for="name" id="nameLabel"></label>
+      <div class="row">
+        <input type="color" id="color" value="#8b3dff" title="Choisir la couleur" aria-label="Choisir la couleur">
+        <input id="name" maxlength="80" required>
+        <button class="btn primary" id="submit">Ajouter</button>
+      </div>
+      <button type="button" class="link" id="cancel" hidden>Annuler la modification</button>
+    </form>
+    <label class="check"><input type="checkbox" id="remove"><span class="sw"></span><span>Retirer le gagnant après chaque tirage</span></label>
+    <div class="listhead"><h3 id="count"></h3><button class="btn small danger" id="reset">Réinitialiser</button></div>
+    <ul id="list"></ul>
+  </aside>
+</main>
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="rText">
+    <p class="kicker" id="rKind"></p>
+    <div class="swatch" id="rSwatch" hidden></div>
+    <h2 id="rText"></h2>
+    <div class="actions">
+      <button class="btn primary" id="again">🔁 Relancer</button>
+      <button class="btn" id="close">Fermer</button>
+    </div>
+  </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), TAU = Math.PI * 2;
+const DEF = {
+  defis: { opts: { remove: false }, items: ['Une seule couleur d\'armes','Gagner sans véhicule','Maximum 5 coffres','Interdiction de rester au même endroit','Équipement aléatoire','Gagner sans élimination'].map(t => ({ id: uid(), text: t })) },
+  couleurs: { opts: { remove: false }, items: [['Gris','#9aa0a6'],['Vert','#2ecc40'],['Bleu','#1e90ff'],['Violet','#a335ee'],['Or','#ffb800'],['Rouge','#e53935'],['Rose','#ff5fa2'],['Blanc','#ffffff']].map(([t, c]) => ({ id: uid(), text: t, color: c })) }
+};
+const M = {
+  defis: { title: 'Roue des défis', label: 'Nom du défi', ph: 'Ex. Gagner sans véhicule', kind: 'Ton défi est…', unit: 'défi(s)', other: '🎨 Passer aux couleurs', otherMode: 'couleurs' },
+  couleurs: { title: 'Roue des couleurs', label: 'Nom de la couleur', ph: 'Ex. Turquoise', kind: 'La couleur choisie est…', unit: 'couleur(s)', other: '🎯 Passer aux défis', otherMode: 'defis' }
+};
+const PAL = ['#6d28d9','#2563eb','#8b3dff','#0ea5e9','#5b21b6','#1d4ed8','#a855f7','#0284c7'];
+let S = load(), mode = S.tab, editing = null, spinning = false, pending = null;
+const angles = { defis: 0, couleurs: 0 };
+const cv = $('#wheel'), ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function load() {
+  try { const d = JSON.parse(localStorage.getItem('fcw-v1')); if (d && d.defis && d.couleurs && Array.isArray(d.defis.items) && Array.isArray(d.couleurs.items)) { d.tab = M[d.tab] ? d.tab : 'defis'; return d; } } catch (e) {}
+  return Object.assign(structuredClone(DEF), { tab: 'defis' });
+}
+function save() { try { localStorage.setItem('fcw-v1', JSON.stringify(S)); } catch (e) { toast('Sauvegarde impossible dans ce navigateur.'); } }
+const cur = () => S[mode];
+const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
+function colorOf(it, i, n) {
+  if (mode === 'couleurs') return it.color;
+  let k = i % PAL.length; if (i === n - 1 && n > 1 && k === 0) k = 1; return PAL[k];
+}
+function isLight(hex) { const v = parseInt(hex.slice(1), 16); return (0.299 * (v >> 16) + 0.587 * (v >> 8 & 255) + 0.114 * (v & 255)) / 255 > 0.58; }
+
+/* ---------- Roue ---------- */
+function draw() {
+  const W = cv.width, R = W / 2 - 26, items = cur().items, n = items.length;
+  ctx.clearRect(0, 0, W, W); ctx.save(); ctx.translate(W / 2, W / 2);
+  const g = ctx.createLinearGradient(-R, -R, R, R); g.addColorStop(0, '#19b7ff'); g.addColorStop(1, '#8b3dff');
+  ctx.beginPath(); ctx.arc(0, 0, R + 18, 0, TAU); ctx.fillStyle = g; ctx.fill();
+  if (!n) {
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fillStyle = '#16122e'; ctx.fill();
+    ctx.fillStyle = '#9a92c8'; ctx.font = '700 34px Barlow,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Ajoute un élément', 0, -6); ctx.fillText('pour commencer', 0, 36); ctx.restore(); return;
+  }
+  ctx.rotate(angles[mode]);
+  const s = TAU / n;
+  items.forEach((it, i) => {
+    const col = colorOf(it, i, n), dark = isLight(col);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, i * s, (i + 1) * s); ctx.closePath();
+    ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = 'rgba(8,6,20,.9)'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.save(); ctx.rotate(i * s + s / 2); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    const fs = Math.max(13, Math.min(44, R * 0.6 * s * 0.6));
+    ctx.font = `700 ${fs}px Barlow,sans-serif`;
+    let t = it.text, max = R * 0.72;
+    while (t.length > 1 && ctx.measureText(t).width > max) t = t.slice(0, -2) + '…';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = dark ? 'rgba(255,255,255,.45)' : 'rgba(0,0,0,.45)';
+    ctx.strokeText(t, R - 30, 0); ctx.fillStyle = dark ? '#0b0a14' : '#fff'; ctx.fillText(t, R - 30, 0);
+    ctx.restore();
+  });
+  for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * s) * (R + 9), Math.sin(i * s) * (R + 9), 5, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); }
+  ctx.restore();
+}
+function lock(on) { ['#spin', '#hub', '#shuffle', '#switch', '#reset'].forEach(s => $(s).disabled = on); document.querySelectorAll('.tab').forEach(b => b.disabled = on); }
+function spin() {
+  if (spinning) return;
+  const items = cur().items, n = items.length;
+  if (!n) { toast('Ajoute au moins un élément avant de lancer la roue.'); return; }
+  closeModal(); spinning = true; lock(true);
+  const s = TAU / n, idx = Math.floor(Math.random() * n), th = (idx + .12 + Math.random() * .76) * s;
+  const aF = ((-Math.PI / 2 - th) % TAU + TAU) % TAU, a0 = angles[mode], m = mode;
+  const delta = ((aF - a0) % TAU + TAU) % TAU + TAU * (5 + Math.floor(Math.random() * 3));
+  const dur = reduce ? 1200 : 5500, t0 = performance.now();
+  (function frame(now) {
+    const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 4);
+    angles[m] = a0 + delta * e; draw();
+    const frac = ((((-Math.PI / 2 - angles[m]) % TAU) + TAU) % TAU / s) % 1;
+    $('#pointer').style.setProperty('--tilt', (t < 1 ? -Math.max(0, 1 - frac * 5) * 22 : 0) + 'deg');
+    if (t < 1) return requestAnimationFrame(frame);
+    angles[m] %= TAU; spinning = false; lock(false); showResult(items[idx]);
+  })(t0);
+}
+function showResult(it) {
+  const col = mode === 'couleurs' ? it.color : null;
+  $('#rKind').textContent = M[mode].kind; $('#rText').textContent = it.text;
+  const sw = $('#rSwatch'); sw.hidden = !col; if (col) { sw.style.background = col; sw.style.boxShadow = `0 0 50px ${col}`; }
+  $('#modal').hidden = false; $('#again').focus();
+  confetti(col ? [col, '#fff', '#19b7ff'] : ['#8b3dff', '#19b7ff', '#fff', '#ffd54a']);
+  if (cur().opts.remove) { cur().items = cur().items.filter(x => x.id !== it.id); save(); renderList(); draw(); }
+}
+function closeModal() { $('#modal').hidden = true; }
+function confetti(cols) {
+  if (reduce) return;
+  const c = $('#fx'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const P = Array.from({ length: 170 }, () => ({ x: innerWidth / 2, y: innerHeight * .45, vx: (Math.random() - .5) * 18, vy: -Math.random() * 17 - 4, r: Math.random() * 6 + 3, c: cols[Math.random() * cols.length | 0], a: Math.random() * 6, va: (Math.random() - .5) * .4 }));
+  let f = 0; (function t() {
+    x.clearRect(0, 0, c.width, c.height);
+    P.forEach(p => { p.vy += .35; p.x += p.vx; p.y += p.vy; p.a += p.va; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); x.restore(); });
+    if (++f < 160) requestAnimationFrame(t); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* ---------- Interface ---------- */
+function renderList() {
+  const items = cur().items;
+  $('#count').textContent = `${items.length} ${M[mode].unit}`;
+  $('#list').innerHTML = items.length ? items.map(it => `<li class="${it.id === editing ? 'editing' : ''}">${mode === 'couleurs' ? `<span class="dot" style="background:${esc(it.color)}"></span>` : ''}<span class="t">${esc(it.text)}</span><button data-act="edit" data-id="${it.id}" aria-label="Modifier ${esc(it.text)}">✏️</button><button data-act="del" data-id="${it.id}" aria-label="Supprimer ${esc(it.text)}">🗑️</button></li>`).join('') : '<li class="empty">La liste est vide. Ajoute ton premier élément ci-dessus.</li>';
+}
+function setMode(m) {
+  mode = S.tab = m; cancelEdit();
+  document.querySelectorAll('.tab').forEach(b => { const on = b.dataset.mode === m; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+  const c = M[m]; $('#title').textContent = c.title; $('#nameLabel').textContent = c.label; $('#name').placeholder = c.ph;
+  $('#switch').textContent = c.other; $('#color').hidden = m !== 'couleurs'; $('#remove').checked = !!cur().opts.remove;
+  renderList(); draw(); save();
+}
+function cancelEdit() { editing = null; $('#form').reset(); $('#submit').textContent = 'Ajouter'; $('#cancel').hidden = true; renderList(); }
+
+$('#form').addEventListener('submit', e => {
+  e.preventDefault(); if (spinning) return;
+  const text = $('#name').value.trim(); if (!text) return;
+  const d = cur(), col = $('#color').value;
+  if (editing) { const it = d.items.find(i => i.id === editing); if (it) { it.text = text; if (mode === 'couleurs') it.color = col; } toast('Modification enregistrée.'); }
+  else { d.items.push(mode === 'couleurs' ? { id: uid(), text, color: col } : { id: uid(), text }); toast('Ajouté à la roue.'); }
+  editing = null; $('#form').reset(); $('#submit').textContent = 'Ajouter'; $('#cancel').hidden = true;
+  save(); renderList(); draw(); $('#name').focus();
+});
+$('#cancel').onclick = cancelEdit;
+$('#list').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || spinning) return;
+  const d = cur(), it = d.items.find(i => i.id === b.dataset.id); if (!it) return;
+  if (b.dataset.act === 'del') { d.items = d.items.filter(i => i.id !== it.id); if (editing === it.id) cancelEdit(); save(); renderList(); draw(); }
+  else { editing = it.id; $('#name').value = it.text; if (mode === 'couleurs') $('#color').value = it.color; $('#submit').textContent = 'Enregistrer'; $('#cancel').hidden = false; renderList(); $('#name').focus(); }
+});
+$('#remove').onchange = e => { cur().opts.remove = e.target.checked; save(); };
+$('#shuffle').onclick = () => {
+  const a = cur().items; if (a.length < 2) return toast('Il faut au moins 2 éléments à mélanger.');
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  save(); renderList(); draw(); toast('Éléments mélangés.');
+};
+$('#reset').onclick = () => {
+  if (!confirm('Réinitialiser cette roue ? Tes éléments seront remplacés par les exemples.')) return;
+  S[mode] = structuredClone(DEF[mode]); S[mode].items.forEach(i => i.id = uid()); angles[mode] = 0;
+  cancelEdit(); $('#remove').checked = false; save(); renderList(); draw();
+};
+$('#spin').onclick = $('#hub').onclick = spin;
+$('#again').onclick = spin; $('#close').onclick = closeModal;
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('#switch').onclick = () => setMode(M[mode].otherMode);
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+setMode(mode);
+</script>
+</body>
+</html>
